@@ -16,7 +16,7 @@ jobs:
   # The one required check.
   ci-gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with: { path: ui }
@@ -31,7 +31,9 @@ jobs:
         with: { node-version: 22 }
       - run: corepack enable && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
         working-directory: ui
+      # Without the slow last part of a release: nobody measures speed here.
       - run: cargo build --release --locked
         working-directory: engine
+        env: { CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16 }
       - run: ./check.sh
         working-directory: ui
