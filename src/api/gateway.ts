@@ -15,7 +15,8 @@ export const getSchema = () => askJson<Schema>("schema");
 
 export async function getConfig(): Promise<{ text: string; version: number }> {
   const response = await ask("config");
-  const version = Number(response.headers.get("etag")?.replaceAll('"', ""));
+  // It begins with `W/` when the gateway has packed the answer on its way.
+  const version = Number(/^(?:W\/)?"(\d+)"$/.exec(response.headers.get("etag") ?? "")?.[1]);
   return { text: await response.text(), version };
 }
 
